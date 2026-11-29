@@ -3,8 +3,28 @@ model_list:
     litellm_params:
       model: gemini/gemini-3.8-flash
       api_key: "os.environ/GEMINI_API_KEY"
+      timeout: 20
 
   - model_name: groq-gpt-oss-120b
     litellm_params:
       model: groq/openai/gpt-oss-120b
       api_key: "os.environ/GROQ_API_KEY"
+      timeout: 15
+
+router_settings:
+  fallbacks:
+    - { "groq-gpt-oss-120b": ["gemini-3.8-flash"] }
+    - { "gemini-3.8-flash": ["groq-gpt-oss-120b"] }
+  context_window_fallbacks:
+    - { "groq-gpt-oss-120b": ["gemini-3.8-flash"] }
+    - { "gemini-3.8-flash": ["groq-gpt-oss-120b"] }
+  content_policy_fallbacks:
+    - { "groq-gpt-oss-120b": ["gemini-3.8-flash"] }
+    - { "gemini-3.8-flash": ["groq-gpt-oss-120b"] }
+  default_fallbacks: ["groq-gpt-oss-120b"]
+
+  allowed_fails: 2
+  cooldown_time: 30
+
+  num_retries: 1
+  retry_after: 2
